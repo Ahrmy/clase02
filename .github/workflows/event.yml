@@ -1,0 +1,24 @@
+name: Mostrar fecha
+
+on:
+  schedule:
+    # GitHub Actions cron; ver nota: la frecuencia mínima soportada por GitHub Actions es 5 minutos.
+    - cron: "*/5 * * * *"
+  push:
+    # Dispara en push a cualquier rama excepto main
+    branches-ignore:
+      - main
+  workflow_dispatch: {} # opcional: permite disparar manualmente desde la UI
+
+jobs:
+  show-date:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Mostrar fecha en consola
+        run: |
+          echo "Fecha y hora (UTC): $(date -u +"%Y-%m-%d %H:%M:%S")"
+          echo "Evento: $GITHUB_EVENT_NAME"
+          echo "Ref: $GITHUB_REF"
