@@ -1,0 +1,51 @@
+name: Matrix CI — Node across OS
+
+on:
+  push:
+    branches: ["**"] # cualquier push en cualquier rama
+  workflow_dispatch: {} # permite dispararlo manualmente desde la UI
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }} / Node ${{ matrix.node-version }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: ["16.x", "18.x", "20.x"]
+        # Extra 3: excluir una variante concreta (ej. macos-latest con node 20.x)
+        exclude:
+          - os: macos-latest
+            node-version: "20.x"
+      # Extra 1: permitir solo 2 variantes ejecutándose en paralelo
+      max-parallel: 2
+      # Extra 2: si alguna variante falla, cancelar el resto en ejecución
+      fail-fast: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Mostrar info y fecha
+        run: |
+          echo "Runner OS: $RUNNER_OS"
+          node -v
+          node -e "console.log('Fecha (UTC):', new Date().toISOString())"
+
+      # Paso de prueba para forzar fallo en una versión específica y así probar fail-fast
+      - name: Forzar fallo en Node 18 (PRUEBA)
+        if: ${{ matrix.node-version == '18.x' }}
+        run: |
+          node -e "console.error('FORZANDO FALLO EN node 18.x para probar cancelación de matriz'); process.exit(1)"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
