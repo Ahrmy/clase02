@@ -21,4 +21,3 @@ jobs:
         run: |
           echo "Fecha y hora (UTC): $(date -u +"%Y-%m-%d %H:%M:%S")"
           echo "Evento: $GITHUB_EVENT_NAME"
-          echo "Ref: $GITHUB_REF"
